@@ -1,0 +1,39 @@
+version: "1.0.0"
+type: model_provider
+name: voyage-ai
+display_name: "Voyage AI"
+description: "Connect your Voyage AI API key to use retrieval-focused embedding models"
+credentials:
+  - name: api_key
+    type: secret
+    label: "API Key"
+    required: true
+embedding:
+  protocol: voyage
+  endpoint: "https://api.voyageai.com/v1/embeddings"
+  credential: api_key
+models:
+  - id: voyage-4-large
+    name: "Voyage 4 Large"
+    category: embedding
+    tags: [latest, multilingual, configurable-dimensions]
+  - id: voyage-4
+    name: "Voyage 4"
+    category: embedding
+    tags: [latest, general-purpose, configurable-dimensions]
+  - id: voyage-code-4
+    name: "Voyage Code 4"
+    category: embedding
+    tags: [latest, code, configurable-dimensions]
+  - id: voyage-3-large
+    name: "Voyage 3 Large"
+    category: embedding
+    tags: [legacy, multilingual, 1024-dim]
+  - id: voyage-3.5
+    name: "Voyage 3.5"
+    category: embedding
+    tags: [general-purpose, 1024-dim]
+  - id: voyage-code-3
+    name: "Voyage Code 3"
+    category: embedding
+    tags: [code, 1024-dim]

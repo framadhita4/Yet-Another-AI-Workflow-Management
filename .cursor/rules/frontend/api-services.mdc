@@ -1,0 +1,21 @@
+---
+description: External API access must use fetchHelper from services modules.
+globs: web/src/services/**/*.ts, web/src/lib/fetch-helper.ts
+alwaysApply: false
+---
+
+# External API (`fetchHelper` + React Query)
+
+- **Single entry:** All HTTP requests to the external backend must use `fetchHelper` from `web/src/lib/fetch-helper.ts`. Do not call `fetch` directly for API traffic in components, hooks, or routes.
+- **Services are hooks:** Every file in `web/src/services/**` must export a React Query hook (`useQuery` or `useMutation`). Do not export bare async API functions as the default service API.
+  - Use `useQuery` for idempotent reads and cacheable GET-like operations.
+  - Use `useMutation` for writes, uploads, POST actions, and manually-triggered operations like previews.
+  - Components/routes should call `mutateAsync`, `isPending`, `data`, and `error` from the hook instead of managing duplicate request state manually.
+- **Prevent duplicate requests:** Guard repeated actions with React Query state (`isPending`, query `enabled`, stable `queryKey`, or mutation state) before sending another request.
+- **Location:** Put API hooks in `web/src/services/`.
+  - Prefer a **directory-per-domain** when the domain has multiple operations (example: `services/auth/*`).
+  - Prefer **one hook per file** and name files/hooks with `use...` (e.g. `services/auth/useGetUserInfo.ts`, `services/knowledge/usePreviewChunks.ts`) rather than a single large service module.
+- **Configuration:** Set `VITE_API_BASE_URL` in `.env.local` (absolute URL, no trailing slash). Relative paths passed to `fetchHelper` are resolved against this base; absolute `http(s)://` URLs are left as-is.
+- **Errors:** Catch `FetchHelperError` when you need `status` or parsed error `body`. Non-OK responses throw; OK responses return parsed JSON (or `undefined` for empty bodies).
+- **JSON bodies:** Use the `json` option on the second argument to send JSON; do not manually `JSON.stringify` into `body` unless you have a special case.
+- **Multipart bodies:** Use the `body` option with `FormData` to send uploads. The service hook should expose the React Query mutation; the low-level `FormData` + `fetchHelper` call can live either inside the hook or in a small helper under `web/src/lib/utils/` (e.g. `lib/utils/uploadFile.ts`) that the hook composes.

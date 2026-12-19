@@ -1,0 +1,160 @@
+version: "0.2.0"
+type: tool
+name: google-sheets
+label:
+  en_US: "Google Sheets"
+description:
+  en_US: "Read, write, append, and manage data in Google Spreadsheets using a Google Service Account"
+author: "tidepool"
+icon: icon.svg
+category: data
+runtime: python
+entry_point: main.py
+min_daemon_version: "0.1.0"
+
+credentials:
+  - name: service_account_json
+    type: secret
+    label:
+      en_US: "Service Account JSON"
+    required: true
+
+tools:
+  - name: read_range
+    label:
+      en_US: "Read Range"
+    description:
+      en_US: "Read cell values from a spreadsheet range (e.g. Sheet1!A1:C10)"
+    parameters:
+      - name: spreadsheet_id
+        type: string
+        required: true
+      - name: range
+        type: string
+        required: true
+    output:
+      type: object
+
+  - name: write_range
+    label:
+      en_US: "Write Range"
+    description:
+      en_US: "Write a 2-D array of values into a spreadsheet range"
+    parameters:
+      - name: spreadsheet_id
+        type: string
+        required: true
+      - name: range
+        type: string
+        required: true
+      - name: values
+        type: string
+        required: true
+      - name: value_input_option
+        type: enum
+        options: [USER_ENTERED, RAW]
+        default: USER_ENTERED
+    output:
+      type: object
+
+  - name: append_rows
+    label:
+      en_US: "Append Rows"
+    description:
+      en_US: "Append rows after the last row with data in a sheet"
+    parameters:
+      - name: spreadsheet_id
+        type: string
+        required: true
+      - name: range
+        type: string
+        required: true
+      - name: values
+        type: string
+        required: true
+      - name: value_input_option
+        type: enum
+        options: [USER_ENTERED, RAW]
+        default: USER_ENTERED
+    output:
+      type: object
+
+  - name: clear_range
+    label:
+      en_US: "Clear Range"
+    description:
+      en_US: "Clear all values in a spreadsheet range"
+    parameters:
+      - name: spreadsheet_id
+        type: string
+        required: true
+      - name: range
+        type: string
+        required: true
+    output:
+      type: object
+
+  - name: create_spreadsheet
+    label:
+      en_US: "Create Spreadsheet"
+    description:
+      en_US: "Create a new Google Spreadsheet with an optional list of initial sheet names"
+    parameters:
+      - name: title
+        type: string
+        required: true
+      - name: sheet_names
+        type: string
+        required: false
+    output:
+      type: object
+
+  - name: get_spreadsheet_info
+    label:
+      en_US: "Get Spreadsheet Info"
+    description:
+      en_US: "Fetch metadata and worksheet tabs information for a Google Spreadsheet"
+    parameters:
+      - name: spreadsheet_id
+        type: string
+        required: true
+    output:
+      type: object
+
+  - name: add_sheet
+    label:
+      en_US: "Add Sheet"
+    description:
+      en_US: "Add a new worksheet tab to an existing spreadsheet"
+    parameters:
+      - name: spreadsheet_id
+        type: string
+        required: true
+      - name: title
+        type: string
+        required: true
+      - name: rows
+        type: integer
+        required: false
+        default: 1000
+      - name: columns
+        type: integer
+        required: false
+        default: 26
+    output:
+      type: object
+
+  - name: batch_get_ranges
+    label:
+      en_US: "Batch Get Ranges"
+    description:
+      en_US: "Read multiple cell ranges from a spreadsheet in a single call"
+    parameters:
+      - name: spreadsheet_id
+        type: string
+        required: true
+      - name: ranges
+        type: string
+        required: true
+    output:
+      type: object

@@ -1,0 +1,44 @@
+{
+  "name": "YAWM",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "preview": "pnpm --filter web preview",
+    "test": "pnpm --filter web run",
+    "lint": "pnpm --filter web lint",
+    "format": "pnpm --filter web format",
+    "check": "pnpm --filter web check",
+    "storybook": "pnpm --filter web storybook",
+    "build-storybook": "pnpm --filter web build-storybook",
+    "start": "pnpm --filter web start",
+    "db:migrate": "cargo run -p backend --bin db -- migrate",
+    "db:rollback": "cargo run -p backend --bin db -- rollback",
+    "db:redo": "cargo run -p backend --bin db -- redo",
+    "seed": "cargo run -p backend --bin db -- seed",
+    "seed:all": "cargo run -p backend --bin db -- seed all",
+    "seed:json-to-sql": "cargo run -p backend --bin db -- json-to-sql"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.26.1",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@carbon/colors",
+      "@sentry/cli",
+      "esbuild",
+      "lightningcss",
+      "unrs-resolver"
+    ]
+  },
+  "devDependencies": {
+    "eslint": "^10.17.0"
+  },
+  "dependencies": {
+    "@carbon/colors": "^11.64.0",
+    "@unpic/react": "^1.0.2"
+  }
+}

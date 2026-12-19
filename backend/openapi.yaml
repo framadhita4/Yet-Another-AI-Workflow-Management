@@ -1,0 +1,1948 @@
+openapi: 3.0.3
+info:
+  title: Tidepool API
+  description: |
+    # Tidepool Backend API Documentation
+    Tidepool is an extensible workflow automation and AI platform with plugin ecosystem, workflow orchestrations, and RAG-powered knowledge base.
+
+    ### Authentication
+    Protected routes require an HTTP Bearer JWT token:
+    `Authorization: Bearer <token>`
+  version: 0.1.0
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+  - url: /
+    description: Current host
+
+tags:
+  - name: Auth
+    description: Authentication, user management, and session handling
+  - name: Apps
+    description: Workspace applications
+  - name: Workflows
+    description: Workflow definitions, node/edge graphs, and execution engine
+  - name: Plugins
+    description: Plugin lifecycle, installation, credentials, models, and webhooks
+  - name: Marketplace
+    description: Plugin catalog discovery and installation
+  - name: Knowledge Base
+    description: Collections, documents, chunking strategies, and RAG Q&A
+  - name: Uploads
+    description: Multipart temporary file upload
+  - name: Webhooks
+    description: Inbound external webhook dispatchers
+  - name: Internal
+    description: Internal plugin proxy and runtime endpoints
+
+paths:
+  # ==========================================
+  # AUTH
+  # ==========================================
+  /api/auth/register:
+    post:
+      tags:
+        - Auth
+      summary: Register a new user
+      operationId: registerUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "200":
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error or email already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Log in with email and password
+      operationId: loginUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Logged in successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid email or password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/auth/google:
+    post:
+      tags:
+        - Auth
+      summary: Log in via Google OAuth authorization code
+      operationId: googleLogin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoogleLoginRequest"
+      responses:
+        "200":
+          description: Authenticated successfully via Google
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Invalid Google authorization code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/auth/me:
+    get:
+      tags:
+        - Auth
+      summary: Get current authenticated user profile
+      operationId: getCurrentUser
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Current user profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserDto"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      tags:
+        - Auth
+      summary: Update current user profile
+      operationId: updateCurrentUser
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMeRequest"
+      responses:
+        "200":
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserDto"
+        "401":
+          description: Unauthorized
+
+  /api/auth/refresh:
+    post:
+      tags:
+        - Auth
+      summary: Refresh access token using refresh token
+      operationId: refreshToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      responses:
+        "200":
+          description: Tokens refreshed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid or expired refresh token
+
+  /api/auth/logout:
+    post:
+      tags:
+        - Auth
+      summary: Invalidate refresh token and logout
+      operationId: logoutUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      responses:
+        "204":
+          description: Logged out successfully
+
+  # ==========================================
+  # APPS
+  # ==========================================
+  /api/apps:
+    get:
+      tags:
+        - Apps
+      summary: List workspace applications
+      operationId: listApps
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter apps by category or type (e.g. 'all', 'workflow', 'chat')
+      responses:
+        "200":
+          description: List of applications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AppDto"
+    post:
+      tags:
+        - Apps
+      summary: Create a new application
+      operationId: createApp
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAppRequestDto"
+      responses:
+        "200":
+          description: Created application
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppDto"
+
+  /api/apps/{app_id}:
+    get:
+      tags:
+        - Apps
+      summary: Get application details by ID
+      operationId: getApp
+      parameters:
+        - name: app_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Application details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppDto"
+        "404":
+          description: App not found
+
+  # ==========================================
+  # WORKFLOWS
+  # ==========================================
+  /api/apps/{app_id}/workflows:
+    get:
+      tags:
+        - Workflows
+      summary: List workflows for an application
+      operationId: listWorkflows
+      parameters:
+        - name: app_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Workflows list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AppWorkflowDto"
+    post:
+      tags:
+        - Workflows
+      summary: Create a new workflow in an application
+      operationId: createWorkflow
+      parameters:
+        - name: app_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWorkflowRequestDto"
+      responses:
+        "200":
+          description: Created workflow
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppWorkflowDto"
+
+  /api/apps/{app_id}/workflows/{workflow_id}:
+    get:
+      tags:
+        - Workflows
+      summary: Get workflow by ID
+      operationId: getWorkflow
+      parameters:
+        - name: app_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: workflow_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Workflow details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppWorkflowDto"
+        "404":
+          description: Workflow not found
+    put:
+      tags:
+        - Workflows
+      summary: Update workflow nodes, edges, or metadata
+      operationId: updateWorkflow
+      parameters:
+        - name: app_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: workflow_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateWorkflowRequestDto"
+      responses:
+        "200":
+          description: Updated workflow
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppWorkflowDto"
+    delete:
+      tags:
+        - Workflows
+      summary: Delete a workflow
+      operationId: deleteWorkflow
+      parameters:
+        - name: app_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: workflow_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Workflow deleted
+        "404":
+          description: Workflow not found
+
+  /api/apps/{app_id}/workflows/execute:
+    post:
+      tags:
+        - Workflows
+      summary: Execute workflow with SSE streaming event updates
+      operationId: executeWorkflow
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: app_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkflowExecuteRequest"
+      responses:
+        "200":
+          description: Server-Sent Events stream of workflow node execution events
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                example: |
+                  event: message
+                  data: {"step":1,"event_type":"node_start","worker_id":"start-1","message":"Executing Start node"}
+
+                  event: message
+                  data: {"step":2,"event_type":"node_finish","worker_id":"llm-1","message":"Completed LLM generation","outputs":{"text":"Hello world"}}
+
+  # ==========================================
+  # PLUGINS
+  # ==========================================
+  /api/plugins:
+    get:
+      tags:
+        - Plugins
+      summary: List installed plugins
+      operationId: listPlugins
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: plugin_type
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter by plugin type (e.g. 'model_provider', 'tool', 'trigger')
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter by category (e.g. 'llm', 'utility')
+        - name: enabled
+          in: query
+          required: false
+          schema:
+            type: boolean
+          description: Filter by enabled status
+      responses:
+        "200":
+          description: List of plugins
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PluginDto"
+
+  /api/plugins/install-from-github:
+    post:
+      tags:
+        - Plugins
+      summary: Install or upgrade a plugin from a GitHub repository
+      operationId: installPluginFromGithub
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstallPluginBody"
+      responses:
+        "201":
+          description: Plugin installed successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PluginDto"
+
+  /api/plugins/install-from-yaml:
+    post:
+      tags:
+        - Plugins
+      summary: Install a plugin from raw YAML or multipart file upload
+      operationId: installPluginFromYaml
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: accept_unsigned
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+          application/x-yaml:
+            schema:
+              type: string
+      responses:
+        "201":
+          description: Plugin installed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PluginDto"
+
+  /api/plugins/{plugin_slug}:
+    get:
+      tags:
+        - Plugins
+      summary: Get plugin details and manifest by slug
+      operationId: getPlugin
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: plugin_slug
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "yawm:openai"
+      responses:
+        "200":
+          description: Plugin detailed info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PluginDetailDto"
+        "404":
+          description: Plugin not found
+    delete:
+      tags:
+        - Plugins
+      summary: Uninstall a plugin
+      operationId: uninstallPlugin
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: plugin_slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Plugin uninstalled
+
+  /api/plugins/{plugin_slug}/upgrade:
+    post:
+      tags:
+        - Plugins
+      summary: Upgrade an installed plugin to latest version
+      operationId: upgradePlugin
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: plugin_slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Plugin upgraded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PluginDto"
+
+  /api/plugins/{plugin_slug}/enable:
+    put:
+      tags:
+        - Plugins
+      summary: Enable a plugin
+      operationId: enablePlugin
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: plugin_slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Plugin enabled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PluginDto"
+
+  /api/plugins/{plugin_slug}/disable:
+    put:
+      tags:
+        - Plugins
+      summary: Disable a plugin
+      operationId: disablePlugin
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: plugin_slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Plugin disabled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PluginDto"
+
+  /api/plugins/{plugin_slug}/credentials:
+    get:
+      tags:
+        - Plugins
+      summary: List configured credentials for a plugin
+      operationId: listPluginCredentials
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: plugin_slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of credentials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PluginCredentialDto"
+
+  /api/plugins/{plugin_slug}/credentials/{credential_name}:
+    put:
+      tags:
+        - Plugins
+      summary: Save or update an encrypted plugin credential
+      operationId: upsertPluginCredential
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: plugin_slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: credential_name
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertCredentialBody"
+      responses:
+        "200":
+          description: Credential saved
+    delete:
+      tags:
+        - Plugins
+      summary: Delete a plugin credential
+      operationId: deletePluginCredential
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: plugin_slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: credential_name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Credential removed
+
+  /api/plugins/{plugin_slug}/models:
+    get:
+      tags:
+        - Plugins
+      summary: List supported AI models for a model provider plugin
+      operationId: listPluginModels
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: plugin_slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Optional model category filter (e.g. 'chat', 'embedding')
+      responses:
+        "200":
+          description: Models list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ModelDto"
+
+  /api/plugins/{plugin_slug}/webhooks:
+    post:
+      tags:
+        - Plugins
+      summary: Generate a dedicated webhook dispatch URL for a plugin
+      operationId: createPluginWebhook
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: plugin_slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "201":
+          description: Generated webhook URL path
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url_path:
+                    type: string
+                    example: "/api/webhooks/9266a1a1-9ef0-4828-b0a3-ee1d86d5e533/c1097e376bfad0b0"
+
+  # ==========================================
+  # MARKETPLACE
+  # ==========================================
+  /api/marketplace/plugins:
+    get:
+      tags:
+        - Marketplace
+      summary: Search and browse the community plugin marketplace
+      operationId: searchMarketplace
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Keyword search
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter category
+        - name: plugin_type
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter plugin type
+      responses:
+        "200":
+          description: Catalog plugins list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CatalogPluginDto"
+
+  /api/marketplace/plugins/{slug}:
+    get:
+      tags:
+        - Marketplace
+      summary: Get marketplace plugin catalog information
+      operationId: getMarketplacePlugin
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Marketplace plugin info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogPluginDto"
+        "404":
+          description: Plugin not in catalog
+
+  /api/marketplace/plugins/{slug}/install:
+    post:
+      tags:
+        - Marketplace
+      summary: Install a plugin from the marketplace catalog
+      operationId: installFromMarketplace
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstallMarketplaceBody"
+      responses:
+        "201":
+          description: Plugin installed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PluginDto"
+
+  # ==========================================
+  # KNOWLEDGE BASE
+  # ==========================================
+  /api/knowledge/openai-prereq:
+    get:
+      tags:
+        - Knowledge Base
+      summary: Check if OpenAI embedding / LLM provider prerequisite is satisfied
+      operationId: checkOpenAiPrereq
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Status of prerequisite
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ready:
+                    type: boolean
+                  message:
+                    type: string
+                    nullable: true
+
+  /api/knowledge/collections:
+    get:
+      tags:
+        - Knowledge Base
+      summary: List all knowledge base collections
+      operationId: listKnowledgeCollections
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Collections list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/KnowledgeCollectionDto"
+    post:
+      tags:
+        - Knowledge Base
+      summary: Create a new knowledge collection
+      operationId: createKnowledgeCollection
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCollectionRequestDto"
+      responses:
+        "200":
+          description: Created collection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeCollectionDto"
+
+  /api/knowledge/collections/{uuid}:
+    get:
+      tags:
+        - Knowledge Base
+      summary: Get knowledge collection by UUID
+      operationId: getKnowledgeCollection
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Collection details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeCollectionDto"
+        "404":
+          description: Collection not found
+    put:
+      tags:
+        - Knowledge Base
+      summary: Update knowledge collection
+      operationId: updateKnowledgeCollection
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCollectionRequestDto"
+      responses:
+        "200":
+          description: Updated collection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeCollectionDto"
+    delete:
+      tags:
+        - Knowledge Base
+      summary: Delete knowledge collection
+      operationId: deleteKnowledgeCollection
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Collection deleted
+
+  /api/knowledge/collections/{collection_uuid}/documents:
+    get:
+      tags:
+        - Knowledge Base
+      summary: List documents within a collection
+      operationId: listKnowledgeDocuments
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: collection_uuid
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Documents list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/KnowledgeDocumentDto"
+
+  /api/knowledge/documents:
+    post:
+      tags:
+        - Knowledge Base
+      summary: Add and ingest a document into a collection from an uploaded file
+      operationId: addKnowledgeDocument
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadDocumentRequestDto"
+      responses:
+        "200":
+          description: Ingested document
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeDocumentDto"
+
+  /api/knowledge/documents/{uuid}:
+    delete:
+      tags:
+        - Knowledge Base
+      summary: Delete a document and its vector chunks
+      operationId: deleteKnowledgeDocument
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Document deleted
+
+  /api/knowledge/chunks/search:
+    post:
+      tags:
+        - Knowledge Base
+      summary: Search vector chunks in a collection using semantic similarity
+      operationId: searchKnowledgeChunks
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SearchChunksRequestDto"
+      responses:
+        "200":
+          description: Matching chunks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/KnowledgeChunkDto"
+
+  /api/knowledge/chunks/preview:
+    post:
+      tags:
+        - Knowledge Base
+      summary: Preview chunking strategy split results on sample text or file
+      operationId: previewChunks
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PreviewChunksRequestDto"
+      responses:
+        "200":
+          description: Chunk preview results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PreviewChunksResponseDto"
+
+  /api/knowledge/collections/{uuid}/query:
+    post:
+      tags:
+        - Knowledge Base
+      summary: Ask a question against a knowledge collection (RAG Q&A) with SSE streaming
+      operationId: queryKnowledge
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - query
+              properties:
+                query:
+                  type: string
+                  example: "What are the requirements for plugin manifests?"
+                top_k:
+                  type: integer
+                  default: 5
+      responses:
+        "200":
+          description: Server-Sent Events stream of the AI answer and retrieved sources
+          content:
+            text/event-stream:
+              schema:
+                type: string
+
+  # ==========================================
+  # UPLOADS
+  # ==========================================
+  /api/uploads/files:
+    post:
+      tags:
+        - Uploads
+      summary: Upload a temporary file for ingestion or processing
+      operationId: uploadFile
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Binary file content
+      responses:
+        "200":
+          description: File uploaded successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadFileResponse"
+        "400":
+          description: Invalid file or missing 'file' field
+
+  # ==========================================
+  # WEBHOOKS
+  # ==========================================
+  /api/webhooks/{plugin_uuid}/{token}:
+    post:
+      tags:
+        - Webhooks
+      summary: Public inbound webhook endpoint for plugins
+      operationId: triggerPluginWebhook
+      parameters:
+        - name: plugin_uuid
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: Arbitrary webhook payload forwarded directly to the plugin daemon
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+          text/plain:
+            schema:
+              type: string
+      responses:
+        "200":
+          description: Webhook received and forwarded to daemon
+          content:
+            application/json:
+              schema:
+                type: object
+        "404":
+          description: Invalid webhook token or plugin not found
+
+  # ==========================================
+  # INTERNAL
+  # ==========================================
+  /api/internal/plugin-proxy/v1/chat/completions:
+    post:
+      tags:
+        - Internal
+      summary: LLM Chat Completions Proxy for plugins
+      operationId: internalLlmProxy
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: X-YAWM-Llm-Plugin
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Target model provider plugin UUID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: OpenAI-compatible chat completion payload
+              properties:
+                model:
+                  type: string
+                  example: "gpt-4o"
+                messages:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      role:
+                        type: string
+                      content:
+                        type: string
+      responses:
+        "200":
+          description: Chat completions response
+          content:
+            application/json:
+              schema:
+                type: object
+
+# ==========================================
+# COMPONENTS & SCHEMAS
+# ==========================================
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Enter your JWT access token
+
+  schemas:
+    # --- Auth Schemas ---
+    RegisterRequest:
+      type: object
+      required:
+        - email
+        - username
+        - password
+        - name
+      properties:
+        email:
+          type: string
+          format: email
+          example: "jane.doe@example.com"
+        username:
+          type: string
+          example: "janedoe"
+        password:
+          type: string
+          format: password
+          example: "securePassword123"
+        name:
+          type: string
+          example: "Jane Doe"
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: "jane.doe@example.com"
+        password:
+          type: string
+          format: password
+          example: "securePassword123"
+
+    GoogleLoginRequest:
+      type: object
+      required:
+        - code
+      properties:
+        code:
+          type: string
+          example: "4/0AeanS0b..."
+        redirect_uri:
+          type: string
+          nullable: true
+          example: "http://localhost:5173/auth/callback"
+
+    RefreshRequest:
+      type: object
+      required:
+        - refresh_token
+      properties:
+        refresh_token:
+          type: string
+          example: "d1983c21-f09b-4ec2..."
+
+    UpdateMeRequest:
+      type: object
+      required:
+        - username
+      properties:
+        username:
+          type: string
+          example: "new_username"
+
+    UserDto:
+      type: object
+      required:
+        - uuid
+        - email
+        - username
+        - name
+        - created_at
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        username:
+          type: string
+        name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    AuthResponse:
+      type: object
+      required:
+        - token
+        - refresh_token
+        - is_new_user
+        - user
+      properties:
+        token:
+          type: string
+          description: JWT Access Token
+        refresh_token:
+          type: string
+        is_new_user:
+          type: boolean
+        user:
+          $ref: "#/components/schemas/UserDto"
+
+    # --- App Schemas ---
+    AppDto:
+      type: object
+      required:
+        - uuid
+        - name
+        - appType
+        - createdAt
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: "Customer Support Assistant"
+        description:
+          type: string
+          nullable: true
+          example: "Automates ticket replies"
+        appType:
+          type: string
+          example: "workflow"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+        initialWorkflowUuid:
+          type: string
+          format: uuid
+          nullable: true
+
+    CreateAppRequestDto:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          example: "Document Search Engine"
+        description:
+          type: string
+          nullable: true
+          example: "App to search across enterprise knowledge base"
+
+    # --- Workflow Schemas ---
+    AppWorkflowDto:
+      type: object
+      required:
+        - uuid
+        - appUuid
+        - name
+        - version
+        - nodes
+        - edges
+        - createdAt
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        appUuid:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: "Main Workflow"
+        description:
+          type: string
+          nullable: true
+        version:
+          type: integer
+          example: 1
+        nodes:
+          type: array
+          description: Flow canvas nodes definition
+          items:
+            type: object
+        edges:
+          type: array
+          description: Flow canvas connections between nodes
+          items:
+            type: object
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    CreateWorkflowRequestDto:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          example: "Main Processing Flow"
+        description:
+          type: string
+          nullable: true
+        nodes:
+          type: array
+          items:
+            type: object
+        edges:
+          type: array
+          items:
+            type: object
+
+    UpdateWorkflowRequestDto:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        nodes:
+          type: array
+          items:
+            type: object
+        edges:
+          type: array
+          items:
+            type: object
+
+    WorkflowExecuteRequest:
+      type: object
+      required:
+        - trigger_type
+      properties:
+        trigger_type:
+          type: string
+          enum: [chat, manual, webhook]
+          example: "chat"
+        nodes:
+          type: array
+          items:
+            type: object
+        edges:
+          type: array
+          items:
+            type: object
+        chat_message:
+          type: string
+          example: "Summarize this quarterly report"
+        trigger_node_id:
+          type: string
+          example: "start_node_1"
+        inputs:
+          type: object
+          description: Key-value input variables for trigger node
+          additionalProperties: true
+        chat_history:
+          type: array
+          items:
+            type: object
+            required:
+              - role
+              - content
+            properties:
+              role:
+                type: string
+                example: "user"
+              content:
+                type: string
+                example: "Previous conversation message"
+        session_id:
+          type: string
+          example: "sess_12345"
+        webhook_payload:
+          type: object
+          nullable: true
+
+    # --- Plugin Schemas ---
+    PluginDto:
+      type: object
+      required:
+        - uuid
+        - slug
+        - name
+        - version
+        - plugin_type
+        - enabled
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        slug:
+          type: string
+          example: "yawm:openai"
+        name:
+          type: string
+          example: "openai"
+        version:
+          type: string
+          example: "0.1.0"
+        plugin_type:
+          type: string
+          example: "model_provider"
+        category:
+          type: string
+          example: "llm"
+        enabled:
+          type: boolean
+          example: true
+        is_official:
+          type: boolean
+          example: true
+
+    PluginDetailDto:
+      type: object
+      required:
+        - plugin
+      properties:
+        plugin:
+          $ref: "#/components/schemas/PluginDto"
+        manifest:
+          type: object
+          description: Raw parsed plugin.yaml manifest
+
+    InstallPluginBody:
+      type: object
+      required:
+        - repo
+      properties:
+        repo:
+          type: string
+          example: "tidepool-ai/plugin-openai"
+        git_ref:
+          type: string
+          default: "main"
+          example: "main"
+        path:
+          type: string
+          nullable: true
+          example: "/"
+        accept_unsigned:
+          type: boolean
+          default: false
+
+    UpsertCredentialBody:
+      type: object
+      required:
+        - value
+      properties:
+        value:
+          type: string
+          example: "sk-proj-xxxxxxxxxxxx"
+
+    PluginCredentialDto:
+      type: object
+      required:
+        - name
+        - is_configured
+      properties:
+        name:
+          type: string
+          example: "api_key"
+        is_configured:
+          type: boolean
+          example: true
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    ModelDto:
+      type: object
+      required:
+        - id
+        - name
+        - category
+      properties:
+        id:
+          type: string
+          example: "gpt-4o"
+        name:
+          type: string
+          example: "GPT-4o"
+        category:
+          type: string
+          example: "chat"
+
+    # --- Marketplace Schemas ---
+    CatalogPluginDto:
+      type: object
+      required:
+        - slug
+        - name
+        - description
+        - version
+        - plugin_type
+      properties:
+        slug:
+          type: string
+          example: "yawm:anthropic"
+        name:
+          type: string
+          example: "Anthropic Claude"
+        description:
+          type: string
+          example: "Claude 3.5 Sonnet & Haiku model provider"
+        version:
+          type: string
+          example: "1.0.0"
+        plugin_type:
+          type: string
+          example: "model_provider"
+        category:
+          type: string
+          example: "llm"
+        author:
+          type: string
+          example: "Tidepool Team"
+        downloads:
+          type: integer
+          example: 1250
+
+    InstallMarketplaceBody:
+      type: object
+      properties:
+        version:
+          type: string
+          nullable: true
+          example: "1.0.0"
+        auto_update_mode:
+          type: string
+          nullable: true
+          enum: [disabled, minor, patch]
+        force:
+          type: boolean
+          default: false
+
+    # --- Knowledge Schemas ---
+    KnowledgeCollectionDto:
+      type: object
+      required:
+        - uuid
+        - name
+        - created_at
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: "Product Documentation"
+        description:
+          type: string
+          nullable: true
+          example: "User manuals, feature specs, and architecture documents"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    CreateCollectionRequestDto:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          example: "Engineering Guides"
+        description:
+          type: string
+          nullable: true
+          example: "Internal dev docs and coding standards"
+
+    UpdateCollectionRequestDto:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+
+    KnowledgeDocumentDto:
+      type: object
+      required:
+        - uuid
+        - collection_uuid
+        - name
+        - status
+        - created_at
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        collection_uuid:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: "system-architecture.pdf"
+        status:
+          type: string
+          enum: [processing, indexed, failed]
+          example: "indexed"
+        chunk_count:
+          type: integer
+          example: 42
+        created_at:
+          type: string
+          format: date-time
+
+    UploadDocumentRequestDto:
+      type: object
+      required:
+        - collection_uuid
+        - file_uuid
+        - name
+      properties:
+        collection_uuid:
+          type: string
+          format: uuid
+        file_uuid:
+          type: string
+          format: uuid
+          description: UUID obtained from /api/uploads/files
+        name:
+          type: string
+          example: "quarterly-report.pdf"
+
+    SearchChunksRequestDto:
+      type: object
+      required:
+        - collection_uuid
+        - query
+      properties:
+        collection_uuid:
+          type: string
+          format: uuid
+        query:
+          type: string
+          example: "How to configure SSL certificates?"
+        top_k:
+          type: integer
+          default: 5
+          example: 5
+
+    KnowledgeChunkDto:
+      type: object
+      required:
+        - uuid
+        - document_uuid
+        - content
+        - similarity_score
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        document_uuid:
+          type: string
+          format: uuid
+        content:
+          type: string
+          example: "To configure SSL certificates, place cert.pem and key.pem in the certs directory..."
+        similarity_score:
+          type: number
+          format: float
+          example: 0.892
+
+    PreviewChunksRequestDto:
+      type: object
+      required:
+        - source_kind
+        - strategy
+      properties:
+        source_kind:
+          type: string
+          enum: [text, file]
+          example: "text"
+        text:
+          type: string
+          nullable: true
+          example: "Sample long text to test chunking strategy segmentation..."
+        file_uuid:
+          type: string
+          format: uuid
+          nullable: true
+        strategy:
+          type: string
+          enum: [general, parent_child, recursive]
+          default: "recursive"
+        chunk_size:
+          type: integer
+          default: 500
+          example: 500
+        chunk_overlap:
+          type: integer
+          default: 50
+          example: 50
+        replace_consecutive_spaces:
+          type: boolean
+          default: true
+        remove_urls_and_emails:
+          type: boolean
+          default: false
+        preserve_structure:
+          type: boolean
+          default: true
+
+    PreviewChunksResponseDto:
+      type: object
+      required:
+        - total_chunks
+        - chunks
+      properties:
+        total_chunks:
+          type: integer
+          example: 3
+        chunks:
+          type: array
+          items:
+            type: string
+
+    # --- Upload Schemas ---
+    UploadFileResponse:
+      type: object
+      required:
+        - uuid
+        - file_name
+        - mime_type
+        - size_bytes
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        file_name:
+          type: string
+          example: "user-guide.pdf"
+        mime_type:
+          type: string
+          example: "application/pdf"
+        size_bytes:
+          type: integer
+          example: 245812
+
+    # --- Error Response ---
+    ErrorResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          example: "Resource not found"
+        error_code:
+          type: string
+          example: "NOT_FOUND"

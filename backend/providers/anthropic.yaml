@@ -1,0 +1,35 @@
+version: "1.0.0"
+type: model_provider
+name: anthropic
+display_name: "Anthropic"
+description: "Connect your Anthropic API key to use Claude models"
+credentials:
+  - name: api_key
+    type: secret
+    label: "API Key"
+    required: true
+models:
+  - id: claude-opus-4-20250514
+    name: "Claude Opus 4"
+    category: chat
+    tags: [latest, reasoning, flagship]
+  - id: claude-sonnet-4-20250514
+    name: "Claude Sonnet 4"
+    category: chat
+    tags: [latest, balanced]
+  - id: claude-3-7-sonnet-20250219
+    name: "Claude 3.7 Sonnet"
+    category: chat
+    tags: [reasoning, extended-thinking]
+  - id: claude-3-5-sonnet-20241022
+    name: "Claude 3.5 Sonnet"
+    category: chat
+    tags: [balanced, function-calling]
+  - id: claude-3-5-haiku-20241022
+    name: "Claude 3.5 Haiku"
+    category: chat
+    tags: [fast, cost-efficient]
+  - id: claude-3-haiku-20240307
+    name: "Claude 3 Haiku"
+    category: chat
+    tags: [fast, cost-efficient, legacy]

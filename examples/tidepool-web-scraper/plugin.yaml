@@ -1,0 +1,32 @@
+version: "0.1.0"
+type: tool
+name: web-scraper
+label:
+  en_US: "Web Scraper"
+description:
+  en_US: "Scrapes a URL and returns content as text or markdown"
+author: "example"
+icon: icon.svg
+category: utility
+runtime: python
+entry_point: main.py
+min_daemon_version: "0.1.0"
+
+credentials: []
+
+tools:
+  - name: scrape_url
+    label:
+      en_US: "Scrape URL"
+    description:
+      en_US: "Fetch a web page and return its body"
+    parameters:
+      - name: url
+        type: string
+        required: true
+      - name: format
+        type: enum
+        options: [text, markdown, html]
+        default: markdown
+    output:
+      type: object

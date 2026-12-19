@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS app_workflows;
+DROP TABLE IF EXISTS apps;

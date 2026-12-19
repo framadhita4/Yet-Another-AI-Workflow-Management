@@ -1,0 +1,39 @@
+version: "1.0.0"
+type: model_provider
+name: mistral
+display_name: "Mistral AI"
+description: "Connect your Mistral API key to use Mistral models"
+credentials:
+  - name: api_key
+    type: secret
+    label: "API Key"
+    required: true
+embedding:
+  protocol: openai
+  endpoint: "https://api.mistral.ai/v1/embeddings"
+  credential: api_key
+models:
+  - id: mistral-large-latest
+    name: "Mistral Large"
+    category: chat
+    tags: [latest, flagship, function-calling]
+  - id: mistral-medium-latest
+    name: "Mistral Medium"
+    category: chat
+    tags: [balanced]
+  - id: mistral-small-latest
+    name: "Mistral Small"
+    category: chat
+    tags: [fast, cost-efficient]
+  - id: codestral-latest
+    name: "Codestral"
+    category: chat
+    tags: [code, specialized]
+  - id: open-mistral-nemo
+    name: "Mistral Nemo"
+    category: chat
+    tags: [open-weight, cost-efficient]
+  - id: mistral-embed
+    name: "mistral-embed"
+    category: embedding
+    tags: [embedding, 1024-dim]

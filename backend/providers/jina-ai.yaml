@@ -1,0 +1,23 @@
+version: "1.0.0"
+type: model_provider
+name: jina-ai
+display_name: "Jina AI"
+description: "Connect your Jina AI API key to use multilingual embedding models"
+credentials:
+  - name: api_key
+    type: secret
+    label: "API Key"
+    required: true
+embedding:
+  protocol: openai
+  endpoint: "https://api.jina.ai/v1/embeddings"
+  credential: api_key
+models:
+  - id: jina-embeddings-v3
+    name: "Jina Embeddings v3"
+    category: embedding
+    tags: [multilingual, 1024-dim]
+  - id: jina-code-embeddings-1.5b
+    name: "Jina Code Embeddings 1.5B"
+    category: embedding
+    tags: [code, 1536-dim]

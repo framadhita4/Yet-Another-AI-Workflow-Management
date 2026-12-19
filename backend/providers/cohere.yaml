@@ -1,0 +1,27 @@
+version: "1.0.0"
+type: model_provider
+name: cohere
+display_name: "Cohere"
+description: "Connect your Cohere API key to use Command and Embed models"
+credentials:
+  - name: api_key
+    type: secret
+    label: "API Key"
+    required: true
+embedding:
+  protocol: cohere
+  endpoint: "https://api.cohere.com/v2/embed"
+  credential: api_key
+models:
+  - id: embed-v4.0
+    name: "Embed v4.0"
+    category: embedding
+    tags: [latest, multilingual, multimodal, 1536-dim, configurable-dimensions]
+  - id: embed-english-v3.0
+    name: "Embed English v3.0"
+    category: embedding
+    tags: [english, 1024-dim]
+  - id: embed-multilingual-v3.0
+    name: "Embed Multilingual v3.0"
+    category: embedding
+    tags: [multilingual, 1024-dim]

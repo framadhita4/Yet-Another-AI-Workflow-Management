@@ -1,0 +1,51 @@
+version: "1.0.0"
+type: model_provider
+name: google-gemini
+display_name: "Google Gemini"
+description: "Connect your Google API key to use Gemini models"
+credentials:
+  - name: api_key
+    type: secret
+    label: "API Key"
+    required: true
+embedding:
+  protocol: google-gemini
+  endpoint: "https://generativelanguage.googleapis.com/v1beta"
+  credential: api_key
+models:
+  - id: gemini-2.5-pro
+    name: "Gemini 2.5 Pro"
+    category: chat
+    tags: [latest, reasoning, flagship]
+  - id: gemini-2.5-flash
+    name: "Gemini 2.5 Flash"
+    category: chat
+    tags: [latest, fast, cost-efficient]
+  - id: gemini-2.0-flash
+    name: "Gemini 2.0 Flash"
+    category: chat
+    tags: [fast, multimodal]
+  - id: gemini-2.0-flash-lite
+    name: "Gemini 2.0 Flash Lite"
+    category: chat
+    tags: [fast, cost-efficient]
+  - id: gemini-1.5-pro
+    name: "Gemini 1.5 Pro"
+    category: chat
+    tags: [long-context, multimodal]
+  - id: gemini-1.5-flash
+    name: "Gemini 1.5 Flash"
+    category: chat
+    tags: [fast, cost-efficient]
+  - id: text-embedding-004
+    name: "text-embedding-004"
+    category: embedding
+    tags: [legacy, 768-dim, configurable-dimensions]
+  - id: gemini-embedding-001
+    name: "Gemini Embedding 001"
+    category: embedding
+    tags: [latest, multilingual, configurable-dimensions]
+  - id: embedding-001
+    name: "embedding-001"
+    category: embedding
+    tags: [legacy]

@@ -1,0 +1,12 @@
+pub mod app_repository;
+pub mod app_workflow_repository;
+pub mod catalog_plugin_repository;
+pub mod knowledge_chunk_repository;
+pub mod knowledge_collection_repository;
+pub mod knowledge_document_repository;
+pub mod plugin_credential_repository;
+pub mod plugin_instance_repository;
+pub mod plugin_repository;
+pub mod plugin_webhook_token_repository;
+pub mod refresh_token_repository;
+pub mod user_repository;

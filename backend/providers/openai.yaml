@@ -1,0 +1,59 @@
+version: "1.0.0"
+type: model_provider
+name: openai
+display_name: "OpenAI"
+description: "Connect your OpenAI API key to use GPT models"
+credentials:
+  - name: api_key
+    type: secret
+    label: "API Key"
+    required: true
+embedding:
+  protocol: openai
+  endpoint: "https://api.openai.com/v1/embeddings"
+  credential: api_key
+models:
+  - id: gpt-4o
+    name: "GPT-4o"
+    category: chat
+    tags: [vision, function-calling, latest]
+  - id: gpt-4o-mini
+    name: "GPT-4o mini"
+    category: chat
+    tags: [fast, cost-efficient, vision]
+  - id: gpt-4.1
+    name: "GPT-4.1"
+    category: chat
+    tags: [latest, function-calling]
+  - id: gpt-4.1-mini
+    name: "GPT-4.1 mini"
+    category: chat
+    tags: [fast, cost-efficient]
+  - id: gpt-4.1-nano
+    name: "GPT-4.1 nano"
+    category: chat
+    tags: [fast, cost-efficient]
+  - id: o3
+    name: "o3"
+    category: chat
+    tags: [reasoning, latest]
+  - id: o3-mini
+    name: "o3 mini"
+    category: chat
+    tags: [reasoning, fast]
+  - id: o4-mini
+    name: "o4 mini"
+    category: chat
+    tags: [reasoning, fast]
+  - id: text-embedding-3-large
+    name: "text-embedding-3-large"
+    category: embedding
+    tags: [large, 3072-dim, configurable-dimensions]
+  - id: text-embedding-3-small
+    name: "text-embedding-3-small"
+    category: embedding
+    tags: [small, 1536-dim, configurable-dimensions]
+  - id: text-embedding-ada-002
+    name: "text-embedding-ada-002"
+    category: embedding
+    tags: [legacy, 1536-dim]

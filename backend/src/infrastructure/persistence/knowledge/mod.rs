@@ -1,0 +1,3 @@
+pub mod diesel_knowledge_chunk_repository;
+pub mod diesel_knowledge_collection_repository;
+pub mod diesel_knowledge_document_repository;

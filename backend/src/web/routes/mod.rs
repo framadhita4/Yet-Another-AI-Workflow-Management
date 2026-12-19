@@ -1,0 +1,10 @@
+pub mod app_routes;
+pub mod auth_routes;
+pub mod docs_routes;
+pub mod internal_routes;
+pub mod knowledge_routes;
+pub mod marketplace_routes;
+pub mod plugin_routes;
+pub mod upload_routes;
+pub mod webhook_routes;
+pub mod workflow_routes;

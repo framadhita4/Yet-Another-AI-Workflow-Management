@@ -1,0 +1,5 @@
+pub mod diesel_catalog_plugin_repository;
+pub mod diesel_plugin_credential_repository;
+pub mod diesel_plugin_instance_repository;
+pub mod diesel_plugin_repository;
+pub mod diesel_plugin_webhook_token_repository;

@@ -1,0 +1,4 @@
+[submodule "backend/src/application/orchestration"]
+	path = backend/src/application/orchestration
+	url = git@github.com:framadhita4/CrabConductor.git
+	branch = main

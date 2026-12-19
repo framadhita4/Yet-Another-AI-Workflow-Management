@@ -1,0 +1,12 @@
+node_modules
+.pnpm-store
+backend/target
+
+*.local
+.env*
+.nitro
+
+target
+__pycache__
+
+.syntax-tree

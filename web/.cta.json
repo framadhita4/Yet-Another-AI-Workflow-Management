@@ -1,0 +1,27 @@
+{
+  "projectName": "YAWM",
+  "mode": "file-router",
+  "typescript": true,
+  "packageManager": "pnpm",
+  "includeExamples": false,
+  "tailwind": true,
+  "addOnOptions": {},
+  "envVarValues": {},
+  "git": false,
+  "routerOnly": false,
+  "version": 1,
+  "framework": "react",
+  "chosenAddOns": [
+    "eslint",
+    "tanstack-query",
+    "storybook",
+    "store",
+    "better-auth",
+    "table",
+    "shadcn",
+    "t3env",
+    "form",
+    "compiler",
+    "sentry"
+  ]
+}

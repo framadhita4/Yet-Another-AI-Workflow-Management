@@ -1,0 +1,110 @@
+{
+  "seeds": [
+    {
+      "table": "catalog_plugins",
+      "on_conflict": {
+        "columns": ["slug"],
+        "action": "update",
+        "update_columns": [
+          "display_name",
+          "category",
+          "current_version",
+          "description"
+        ]
+      },
+      "records": [
+        {
+          "slug": "yawm:google-sheets",
+          "plugin_type": "tool",
+          "display_name": "Google Sheets",
+          "category": "data",
+          "current_version": "0.2.0",
+          "publish_status": "published",
+          "author": "tidepool",
+          "description": "Read, write, append, and manage data in Google Spreadsheets using a Google Service Account",
+          "is_signed": true,
+          "signature_status": "verified"
+        }
+      ]
+    },
+    {
+      "table": "catalog_plugin_versions",
+      "on_conflict": {
+        "columns": ["plugin_slug", "version"],
+        "action": "update",
+        "update_columns": ["manifest_json", "release_notes"]
+      },
+      "records": [
+        {
+          "plugin_slug": "yawm:google-sheets",
+          "version": "0.2.0",
+          "manifest_json": {
+            "name": "google-sheets",
+            "display_name": "Google Sheets",
+            "type": "tool",
+            "category": "data",
+            "version": "0.2.0",
+            "description": "Read, write, append, and manage data in Google Spreadsheets using a Google Service Account",
+            "author": "tidepool",
+            "tags": ["google", "sheets", "spreadsheet", "integration", "tool"],
+            "credentials": [
+              {
+                "name": "service_account_json",
+                "type": "secret",
+                "label": "Service Account JSON",
+                "required": true
+              }
+            ],
+            "tools": [
+              {
+                "name": "read_range",
+                "label": "Read Range",
+                "description": "Read cell values from a spreadsheet range (e.g. Sheet1!A1:C10)"
+              },
+              {
+                "name": "write_range",
+                "label": "Write Range",
+                "description": "Write a 2-D array of values into a spreadsheet range"
+              },
+              {
+                "name": "append_rows",
+                "label": "Append Rows",
+                "description": "Append rows after the last row with data in a sheet"
+              },
+              {
+                "name": "clear_range",
+                "label": "Clear Range",
+                "description": "Clear all values in a spreadsheet range"
+              },
+              {
+                "name": "create_spreadsheet",
+                "label": "Create Spreadsheet",
+                "description": "Create a new Google Spreadsheet with an optional list of initial sheet names"
+              },
+              {
+                "name": "get_spreadsheet_info",
+                "label": "Get Spreadsheet Info",
+                "description": "Fetch metadata and worksheet tabs information for a Google Spreadsheet"
+              },
+              {
+                "name": "add_sheet",
+                "label": "Add Sheet",
+                "description": "Add a new worksheet tab to an existing spreadsheet"
+              },
+              {
+                "name": "batch_get_ranges",
+                "label": "Batch Get Ranges",
+                "description": "Read multiple cell ranges from a spreadsheet in a single call"
+              }
+            ]
+          },
+          "manifest_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "release_notes": "8 tools for reading, writing, appending, creating spreadsheets, tabs, and batch reading ranges",
+          "min_backend_version": "0.1.0",
+          "min_daemon_version": "0.1.0",
+          "version_status": "published"
+        }
+      ]
+    }
+  ]
+}
